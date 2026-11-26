@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="BreatheWise: a GenAI assistant that turns live air-quality data into a personal plan for smoggy days." />
+    <meta name="theme-color" content="#0f5132" />
+    <title>BreatheWise — Urban Air Quality Assistant</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container">
+        <p class="brand" aria-hidden="true">🌿</p>
+        <div>
+          <h1>BreatheWise</h1>
+          <p class="tagline">Your personal guide through winter smog and city air pollution.</p>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="container" tabindex="-1">
+      <section aria-labelledby="form-heading" class="card">
+        <h2 id="form-heading">Tell us about your day</h2>
+        <p class="hint">We use live air-quality data and your answers to build a plan. Your details stay in this browser and are not stored on our server.</p>
+
+        <form id="plan-form" novalidate>
+          <fieldset>
+            <legend>Where are you?</legend>
+            <div class="field">
+              <label for="city">City</label>
+              <div class="inline">
+                <input id="city" name="city" type="text" autocomplete="address-level2" maxlength="80" placeholder="e.g. Delhi, Lahore, Beijing" aria-describedby="city-hint" />
+                <button type="button" id="locate-btn" class="secondary">Use my location</button>
+              </div>
+              <p id="city-hint" class="hint">Type a city or share your device location.</p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>About you</legend>
+            <div class="grid">
+              <div class="field">
+                <label for="ageGroup">Age group</label>
+                <select id="ageGroup" name="ageGroup">
+                  <option value="adult">Adult (18–64)</option>
+                  <option value="child">Child (under 18)</option>
+                  <option value="senior">Senior (65+)</option>
+                </select>
+              </div>
+              <fieldset class="field nested">
+                <legend>Health conditions <span class="hint">(optional)</span></legend>
+                <div class="checks">
+                  <label><input type="checkbox" name="conditions" value="asthma" /> Asthma</label>
+                  <label><input type="checkbox" name="conditions" value="copd" /> COPD / lung disease</label>
+                  <label><input type="checkbox" name="conditions" value="heart" /> Heart condition</label>
+                  <label><input type="checkbox" name="conditions" value="pregnancy" /> Pregnancy</label>
+                  <label><input type="checkbox" name="conditions" value="allergies" /> Allergies</label>
+                </div>
+              </fieldset>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Your routine</legend>
+            <div class="grid">
+              <div class="field">
+                <label for="commuteMode">How do you usually commute?</label>
+                <select id="commuteMode" name="commuteMode">
+                  <option value="car">Car</option>
+                  <option value="motorbike">Motorbike / scooter</option>
+                  <option value="auto">Auto-rickshaw / taxi</option>
+                  <option value="bus" selected>Bus</option>
+                  <option value="metro">Metro / train</option>
+                  <option value="bicycle">Bicycle</option>
+                  <option value="walk">Walk</option>
+                  <option value="wfh">I work / study from home</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="commuteKm">One-way commute distance (km)</label>
+                <input id="commuteKm" name="commuteKm" type="number" inputmode="decimal" min="0" max="200" step="0.5" value="10" />
+              </div>
+              <div class="field">
+                <label for="exercise">Exercise habit</label>
+                <select id="exercise" name="exercise">
+                  <option value="outdoor_walk">Outdoor walk</option>
+                  <option value="outdoor_run">Outdoor run / cycling workout</option>
+                  <option value="indoor">Indoor / gym</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Your home</legend>
+            <div class="grid">
+              <div class="field">
+                <label for="cookingFuel">Cooking fuel</label>
+                <select id="cookingFuel" name="cookingFuel">
+                  <option value="lpg">LPG / piped gas</option>
+                  <option value="electric">Electric / induction</option>
+                  <option value="biomass">Wood, coal or dung</option>
+                  <option value="kerosene">Kerosene</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="heating">Winter heating</label>
+                <select id="heating" name="heating">
+                  <option value="none">None</option>
+                  <option value="electric">Electric heater</option>
+                  <option value="gas">Gas heater</option>
+                  <option value="wood_coal">Wood / coal fire</option>
+                </select>
+              </div>
+              <div class="field checkbox-field">
+                <label><input type="checkbox" id="hasPurifier" name="hasPurifier" /> I have an air purifier</label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="notes">Anything else? <span class="hint">(optional)</span></label>
+              <textarea id="notes" name="notes" rows="2" maxlength="300" aria-describedby="notes-count" placeholder="e.g. I have a 3-year-old and walk the dog every morning"></textarea>
+              <p id="notes-count" class="hint" aria-live="polite">0 / 300 characters</p>
+            </div>
+          </fieldset>
+
+          <button type="submit" id="submit-btn" class="primary">Get my clean-air plan</button>
+        </form>
+      </section>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div id="error" class="error" role="alert" hidden></div>
+
+      <section id="results" aria-labelledby="results-heading" hidden>
+        <h2 id="results-heading" tabindex="-1">Your plan for <span id="place-name"></span></h2>
+
+        <div class="grid results-top">
+          <article class="card aqi-card" aria-labelledby="aqi-heading">
+            <h3 id="aqi-heading">Air right now</h3>
+            <p class="aqi-value"><span id="aqi-number"></span> <span class="unit">US AQI</span></p>
+            <p id="aqi-category" class="badge"></p>
+            <p>Your personal risk: <strong id="risk-label"></strong></p>
+            <dl id="pollutants" class="pollutants"></dl>
+            <p class="hint" id="updated-at"></p>
+          </article>
+
+          <article class="card" aria-labelledby="summary-heading">
+            <h3 id="summary-heading">Today's brief</h3>
+            <p id="summary"></p>
+            <ol id="priorities" class="priorities"></ol>
+            <p id="encouragement" class="encouragement"></p>
+            <p id="ai-source" class="hint"></p>
+          </article>
+        </div>
+
+        <article class="card" aria-labelledby="windows-heading">
+          <h3 id="windows-heading">Cleanest times to be outdoors</h3>
+          <ul id="windows" class="windows"></ul>
+          <details>
+            <summary>Next 24 hours forecast</summary>
+            <div class="table-wrap">
+              <table>
+                <caption class="visually-hidden">Hourly US AQI forecast for the next 24 hours</caption>
+                <thead><tr><th scope="col">Time</th><th scope="col">US AQI</th><th scope="col">PM2.5 (µg/m³)</th><th scope="col">Category</th></tr></thead>
+                <tbody id="forecast-body"></tbody>
+              </table>
+            </div>
+          </details>
+        </article>
+
+        <div class="grid">
+          <article class="card" aria-labelledby="routine-heading">
+            <h3 id="routine-heading">Low-exposure daily routine</h3>
+            <ul id="routine" class="tips"></ul>
+          </article>
+          <article class="card" aria-labelledby="indoor-heading">
+            <h3 id="indoor-heading">Indoor air hacks</h3>
+            <ul id="indoor" class="tips"></ul>
+          </article>
+        </div>
+
+        <article class="card" aria-labelledby="alt-heading">
+          <h3 id="alt-heading">Sustainable swaps and their impact</h3>
+          <p id="impact-summary" class="impact-summary"></p>
+          <ul id="alternatives" class="tips"></ul>
+        </article>
+
+        <section class="card" aria-labelledby="chat-heading">
+          <h3 id="chat-heading">Ask BreatheWise</h3>
+          <div id="chat-log" class="chat-log" aria-live="polite"></div>
+          <form id="chat-form" class="inline" novalidate>
+            <label for="question" class="visually-hidden">Your question</label>
+            <input id="question" name="question" type="text" maxlength="500" placeholder="e.g. Is it safe for my kids to play outside after school?" />
+            <button type="submit" id="chat-btn" class="primary">Ask</button>
+          </form>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>Air-quality data: <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo</a> (Copernicus CAMS). AI explanations: Google Gemini.</p>
+        <p>BreatheWise gives general guidance, not medical advice. If you have severe symptoms, contact a doctor.</p>
+      </div>
+    </footer>
+  </body>
+</html>
